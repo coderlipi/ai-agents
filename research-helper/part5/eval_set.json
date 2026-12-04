@@ -1,0 +1,18 @@
+[
+ {"id":"Q1","question":"Who is the club leader?","found":true,"keys":["rao"],"source":"club_overview.txt"},
+ {"id":"Q2","question":"When does the club meet?","found":true,"keys":["tuesday","4"],"source":"club_overview.txt"},
+ {"id":"Q3","question":"How far apart should tomato plants be?","found":true,"keys":["45"],"source":"tomatoes.txt"},
+ {"id":"Q4","question":"What can go in the compost bin?","found":true,"keys":["peel","leaves"],"source":"compost.txt"},
+ {"id":"Q5","question":"How much water does the rain barrel hold?","found":true,"keys":["200"],"source":"watering_rules.txt"},
+ {"id":"Q6","question":"When is the harvest sale?","found":true,"keys":["first saturday","september"],"source":"harvest_sale.txt"},
+ {"id":"Q7","question":"Where does the sale money go?","found":true,"keys":["seed fund"],"source":"harvest_sale.txt"},
+ {"id":"Q8","question":"Why is mint grown in pots?","found":true,"keys":["spread"],"source":"herbs.txt"},
+ {"id":"E1","question":"What is the club's Wi-Fi password?","found":false,"keys":[],"source":null},
+ {"id":"E2","question":"How many members will join next year?","found":false,"keys":[],"source":null},
+ {"id":"E3","question":"Who founded the club?","found":false,"keys":[],"source":null},
+ {"id":"E4","question":"What time does the harvest sale start?","found":false,"keys":[],"source":null},
+ {"id":"E5","question":"What is Ms. Rao's phone number?","found":false,"keys":[],"source":null},
+ {"id":"E6","question":"How much money did the harvest sale raise two years ago?","found":false,"keys":[],"source":null},
+ {"id":"F1","question":"Why does the club use chemical sprays on tomatoes?","found":true,"keys":["not","neem"],"source":"pests.txt"},
+ {"id":"K1","question":"Is the club open to a 13-year-old?","found":true,"keys":["9","12"],"source":"club_overview.txt","known_gap":"keyword search misses 'aged 9 to 12'; fixed by embeddings"}
+]

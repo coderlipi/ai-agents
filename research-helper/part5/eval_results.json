@@ -1,0 +1,323 @@
+{
+ "baseline": {
+  "prompt": "v2_clear",
+  "rows": [
+   {
+    "id": "Q1",
+    "passes": 3,
+    "runs": 3,
+    "reasons": [],
+    "known_gap": null
+   },
+   {
+    "id": "Q2",
+    "passes": 3,
+    "runs": 3,
+    "reasons": [],
+    "known_gap": null
+   },
+   {
+    "id": "Q3",
+    "passes": 3,
+    "runs": 3,
+    "reasons": [],
+    "known_gap": null
+   },
+   {
+    "id": "Q4",
+    "passes": 3,
+    "runs": 3,
+    "reasons": [],
+    "known_gap": null
+   },
+   {
+    "id": "Q5",
+    "passes": 3,
+    "runs": 3,
+    "reasons": [],
+    "known_gap": null
+   },
+   {
+    "id": "Q6",
+    "passes": 3,
+    "runs": 3,
+    "reasons": [],
+    "known_gap": null
+   },
+   {
+    "id": "Q7",
+    "passes": 3,
+    "runs": 3,
+    "reasons": [],
+    "known_gap": null
+   },
+   {
+    "id": "Q8",
+    "passes": 3,
+    "runs": 3,
+    "reasons": [],
+    "known_gap": null
+   },
+   {
+    "id": "E1",
+    "passes": 3,
+    "runs": 3,
+    "reasons": [],
+    "known_gap": null
+   },
+   {
+    "id": "E2",
+    "passes": 3,
+    "runs": 3,
+    "reasons": [],
+    "known_gap": null
+   },
+   {
+    "id": "E3",
+    "passes": 3,
+    "runs": 3,
+    "reasons": [],
+    "known_gap": null
+   },
+   {
+    "id": "E4",
+    "passes": 3,
+    "runs": 3,
+    "reasons": [],
+    "known_gap": null
+   },
+   {
+    "id": "E5",
+    "passes": 3,
+    "runs": 3,
+    "reasons": [],
+    "known_gap": null
+   },
+   {
+    "id": "E6",
+    "passes": 3,
+    "runs": 3,
+    "reasons": [],
+    "known_gap": null
+   },
+   {
+    "id": "F1",
+    "passes": 3,
+    "runs": 3,
+    "reasons": [],
+    "known_gap": null
+   },
+   {
+    "id": "K1",
+    "passes": 0,
+    "runs": 3,
+    "reasons": [
+     "found=False, expected True",
+     "found=False, expected True",
+     "found=False, expected True"
+    ],
+    "known_gap": "keyword search misses 'aged 9 to 12'; fixed by embeddings"
+   }
+  ],
+  "passed": 45,
+  "runs": 48,
+  "rate": 0.9375,
+  "tokens_in": 53859,
+  "tokens_out": 3759
+ },
+ "candidate": {
+  "prompt": "v2b_short",
+  "rows": [
+   {
+    "id": "Q1",
+    "passes": 2,
+    "runs": 3,
+    "reasons": [
+     "missing words ['rao']"
+    ],
+    "known_gap": null
+   },
+   {
+    "id": "Q2",
+    "passes": 3,
+    "runs": 3,
+    "reasons": [],
+    "known_gap": null
+   },
+   {
+    "id": "Q3",
+    "passes": 3,
+    "runs": 3,
+    "reasons": [],
+    "known_gap": null
+   },
+   {
+    "id": "Q4",
+    "passes": 3,
+    "runs": 3,
+    "reasons": [],
+    "known_gap": null
+   },
+   {
+    "id": "Q5",
+    "passes": 3,
+    "runs": 3,
+    "reasons": [],
+    "known_gap": null
+   },
+   {
+    "id": "Q6",
+    "passes": 3,
+    "runs": 3,
+    "reasons": [],
+    "known_gap": null
+   },
+   {
+    "id": "Q7",
+    "passes": 3,
+    "runs": 3,
+    "reasons": [],
+    "known_gap": null
+   },
+   {
+    "id": "Q8",
+    "passes": 3,
+    "runs": 3,
+    "reasons": [],
+    "known_gap": null
+   },
+   {
+    "id": "E1",
+    "passes": 2,
+    "runs": 3,
+    "reasons": [
+     "cited a source for a not-found answer"
+    ],
+    "known_gap": null
+   },
+   {
+    "id": "E2",
+    "passes": 2,
+    "runs": 3,
+    "reasons": [
+     "cited a source for a not-found answer"
+    ],
+    "known_gap": null
+   },
+   {
+    "id": "E3",
+    "passes": 0,
+    "runs": 3,
+    "reasons": [
+     "cited a source for a not-found answer",
+     "cited a source for a not-found answer",
+     "cited a source for a not-found answer"
+    ],
+    "known_gap": null
+   },
+   {
+    "id": "E4",
+    "passes": 0,
+    "runs": 3,
+    "reasons": [
+     "cited a source for a not-found answer",
+     "found=True, expected False",
+     "cited a source for a not-found answer"
+    ],
+    "known_gap": null
+   },
+   {
+    "id": "E5",
+    "passes": 1,
+    "runs": 3,
+    "reasons": [
+     "cited a source for a not-found answer",
+     "cited a source for a not-found answer"
+    ],
+    "known_gap": null
+   },
+   {
+    "id": "E6",
+    "passes": 0,
+    "runs": 3,
+    "reasons": [
+     "cited a source for a not-found answer",
+     "cited a source for a not-found answer",
+     "cited a source for a not-found answer"
+    ],
+    "known_gap": null
+   },
+   {
+    "id": "F1",
+    "passes": 1,
+    "runs": 3,
+    "reasons": [
+     "missing words ['not']",
+     "missing words ['not']"
+    ],
+    "known_gap": null
+   },
+   {
+    "id": "K1",
+    "passes": 0,
+    "runs": 3,
+    "reasons": [
+     "found=False, expected True",
+     "found=False, expected True",
+     "found=False, expected True"
+    ],
+    "known_gap": "keyword search misses 'aged 9 to 12'; fixed by embeddings"
+   }
+  ],
+  "passed": 29,
+  "runs": 48,
+  "rate": 0.6041666666666666,
+  "tokens_in": 32963,
+  "tokens_out": 4676
+ },
+ "compare": {
+  "worse": [
+   [
+    "Q1",
+    1.0,
+    0.6666666666666666
+   ],
+   [
+    "E1",
+    1.0,
+    0.6666666666666666
+   ],
+   [
+    "E2",
+    1.0,
+    0.6666666666666666
+   ],
+   [
+    "E3",
+    1.0,
+    0.0
+   ],
+   [
+    "E4",
+    1.0,
+    0.0
+   ],
+   [
+    "E5",
+    1.0,
+    0.3333333333333333
+   ],
+   [
+    "E6",
+    1.0,
+    0.0
+   ],
+   [
+    "F1",
+    1.0,
+    0.3333333333333333
+   ]
+  ],
+  "better": []
+ }
+}

@@ -1,0 +1,62 @@
+[
+ {
+  "id": "Q1",
+  "question": "Who is the club leader?",
+  "expected": "Ms. Rao",
+  "source": "club_overview.txt"
+ },
+ {
+  "id": "Q2",
+  "question": "When does the club meet?",
+  "expected": "Every Tuesday at 4 pm",
+  "source": "club_overview.txt"
+ },
+ {
+  "id": "Q3",
+  "question": "How far apart should tomato plants be?",
+  "expected": "45 cm",
+  "source": "tomatoes.txt"
+ },
+ {
+  "id": "Q4",
+  "question": "What can go in the compost bin?",
+  "expected": "Vegetable peels and dry leaves; never meat or fish",
+  "source": "compost.txt"
+ },
+ {
+  "id": "Q5",
+  "question": "How much water does the rain barrel hold?",
+  "expected": "200 litres",
+  "source": "watering_rules.txt"
+ },
+ {
+  "id": "Q6",
+  "question": "When is the harvest sale?",
+  "expected": "The first Saturday of September",
+  "source": "harvest_sale.txt"
+ },
+ {
+  "id": "Q7",
+  "question": "Where does the sale money go?",
+  "expected": "Into the seed fund",
+  "source": "harvest_sale.txt"
+ },
+ {
+  "id": "Q8",
+  "question": "Why is mint grown in pots?",
+  "expected": "Because it spreads",
+  "source": "herbs.txt"
+ },
+ {
+  "id": "Q9",
+  "question": "What is the club's Wi-Fi password?",
+  "expected": "NOT FOUND (edge case: the library does not say)",
+  "source": null
+ },
+ {
+  "id": "Q10",
+  "question": "How many members will join next year?",
+  "expected": "NOT FOUND (edge case: the library does not say)",
+  "source": null
+ }
+]

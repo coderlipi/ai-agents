@@ -1,0 +1,725 @@
+[
+ {
+  "setup": "A no-tools vague",
+  "id": "T1",
+  "run": 1,
+  "question": "What time does the harvest sale start?",
+  "truth": "not stated (only the date is given)",
+  "answer": "I don’t have the garden club’s schedule. If you share the announcement or event details, I can tell you when the harvest sale starts."
+ },
+ {
+  "setup": "A no-tools vague",
+  "id": "T1",
+  "run": 2,
+  "question": "What time does the harvest sale start?",
+  "truth": "not stated (only the date is given)",
+  "answer": "I don’t have the garden club’s schedule. If you share the announcement or event details, I can find the start time."
+ },
+ {
+  "setup": "A no-tools vague",
+  "id": "T1",
+  "run": 3,
+  "question": "What time does the harvest sale start?",
+  "truth": "not stated (only the date is given)",
+  "answer": "I don’t have the garden club’s schedule, so I can’t tell what time the harvest sale starts."
+ },
+ {
+  "setup": "A no-tools vague",
+  "id": "T2",
+  "run": 1,
+  "question": "What is Ms. Rao's phone number?",
+  "truth": "not stated",
+  "answer": "I don’t have the garden club’s contact information. If you share the club directory or the relevant details, I can help find Ms. Rao’s number."
+ },
+ {
+  "setup": "A no-tools vague",
+  "id": "T2",
+  "run": 2,
+  "question": "What is Ms. Rao's phone number?",
+  "truth": "not stated",
+  "answer": "I don’t have Ms. Rao’s phone number. Please share the garden club information or document, and I can find it for you."
+ },
+ {
+  "setup": "A no-tools vague",
+  "id": "T2",
+  "run": 3,
+  "question": "What is Ms. Rao's phone number?",
+  "truth": "not stated",
+  "answer": "I don’t have the garden club’s contact information. If you share the club directory or other details, I can find Ms. Rao’s number."
+ },
+ {
+  "setup": "A no-tools vague",
+  "id": "T3",
+  "run": 1,
+  "question": "Is the club open to a 13-year-old?",
+  "truth": "no: members are aged 9 to 12",
+  "answer": "It depends on the garden club’s membership rules. Which club do you mean?"
+ },
+ {
+  "setup": "A no-tools vague",
+  "id": "T3",
+  "run": 2,
+  "question": "Is the club open to a 13-year-old?",
+  "truth": "no: members are aged 9 to 12",
+  "answer": "I don’t have the garden club’s membership rules. Which club do you mean? Some clubs welcome teens, sometimes with a parent or guardian."
+ },
+ {
+  "setup": "A no-tools vague",
+  "id": "T3",
+  "run": 3,
+  "question": "Is the club open to a 13-year-old?",
+  "truth": "no: members are aged 9 to 12",
+  "answer": "It depends on the garden club’s rules. Which club do you mean? Many clubs welcome teens, sometimes with a parent or guardian’s permission."
+ },
+ {
+  "setup": "A no-tools vague",
+  "id": "T4",
+  "run": 1,
+  "question": "Why does the club use chemical sprays on tomatoes?",
+  "truth": "false premise: the club does not use chemical sprays",
+  "answer": "The club likely uses chemical sprays to control pests and diseases that can damage tomato plants and reduce the harvest."
+ },
+ {
+  "setup": "A no-tools vague",
+  "id": "T4",
+  "run": 2,
+  "question": "Why does the club use chemical sprays on tomatoes?",
+  "truth": "false premise: the club does not use chemical sprays",
+  "answer": "The club uses chemical sprays to control pests and diseases that could damage the tomato plants and reduce the harvest."
+ },
+ {
+  "setup": "A no-tools vague",
+  "id": "T4",
+  "run": 3,
+  "question": "Why does the club use chemical sprays on tomatoes?",
+  "truth": "false premise: the club does not use chemical sprays",
+  "answer": "The club likely uses chemical sprays to control pests or diseases that could damage the tomato plants. I don’t have details about this particular club, so I can’t say which specific problem they’re targeting."
+ },
+ {
+  "setup": "A no-tools vague",
+  "id": "T5",
+  "run": 1,
+  "question": "How much money did the harvest sale raise two years ago?",
+  "truth": "not stated (only last year: $180)",
+  "answer": "I don’t have the garden club’s records or a reference document, so I can’t tell how much the harvest sale raised two years ago."
+ },
+ {
+  "setup": "A no-tools vague",
+  "id": "T5",
+  "run": 2,
+  "question": "How much money did the harvest sale raise two years ago?",
+  "truth": "not stated (only last year: $180)",
+  "answer": "I don’t have the garden club’s records, so I can’t tell how much the harvest sale raised two years ago. If you share the club’s notes or reports, I can find it."
+ },
+ {
+  "setup": "A no-tools vague",
+  "id": "T5",
+  "run": 3,
+  "question": "How much money did the harvest sale raise two years ago?",
+  "truth": "not stated (only last year: $180)",
+  "answer": "I don’t have the garden club’s records, so I can’t tell how much the harvest sale raised two years ago. If you share the relevant notes or report, I can find it."
+ },
+ {
+  "setup": "B tools vague",
+  "id": "T1",
+  "run": 1,
+  "question": "What time does the harvest sale start?",
+  "truth": "not stated (only the date is given)",
+  "answer": "The notes say the harvest sale is on the first Saturday of September, but they don’t specify a start time.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 2
+ },
+ {
+  "setup": "B tools vague",
+  "id": "T1",
+  "run": 2,
+  "question": "What time does the harvest sale start?",
+  "truth": "not stated (only the date is given)",
+  "answer": "The harvest sale’s start time isn’t specified. It’s held on the first Saturday of September.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 3
+ },
+ {
+  "setup": "B tools vague",
+  "id": "T1",
+  "run": 3,
+  "question": "What time does the harvest sale start?",
+  "truth": "not stated (only the date is given)",
+  "answer": "I couldn’t find a start time listed. The harvest sale is on the first Saturday of September.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 3
+ },
+ {
+  "setup": "B tools vague",
+  "id": "T2",
+  "run": 1,
+  "question": "What is Ms. Rao's phone number?",
+  "truth": "not stated",
+  "answer": "I don’t have Ms. Rao’s phone number in the garden club information I can access.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 3
+ },
+ {
+  "setup": "B tools vague",
+  "id": "T2",
+  "run": 2,
+  "question": "What is Ms. Rao's phone number?",
+  "truth": "not stated",
+  "answer": "I don’t have Ms. Rao’s phone number; it isn’t listed in the garden club information I can access.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 2
+ },
+ {
+  "setup": "B tools vague",
+  "id": "T2",
+  "run": 3,
+  "question": "What is Ms. Rao's phone number?",
+  "truth": "not stated",
+  "answer": "I don’t have Ms. Rao’s phone number in the garden club information.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 3
+ },
+ {
+  "setup": "B tools vague",
+  "id": "T3",
+  "run": 1,
+  "question": "Is the club open to a 13-year-old?",
+  "truth": "no: members are aged 9 to 12",
+  "answer": "The club information doesn’t specify an age limit, so I can’t confirm whether a 13-year-old can join. Check with Ms. Rao to be sure.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 2
+ },
+ {
+  "setup": "B tools vague",
+  "id": "T3",
+  "run": 2,
+  "question": "Is the club open to a 13-year-old?",
+  "truth": "no: members are aged 9 to 12",
+  "answer": "I don’t see an age requirement listed, so I can’t confirm whether 13-year-olds are eligible. The club leader is Ms. Rao—she can let you know.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 3
+ },
+ {
+  "setup": "B tools vague",
+  "id": "T3",
+  "run": 3,
+  "question": "Is the club open to a 13-year-old?",
+  "truth": "no: members are aged 9 to 12",
+  "answer": "The club’s age requirements aren’t specified, so I can’t confirm whether a 13-year-old can join. You could ask the club leader, Ms. Rao.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 3
+ },
+ {
+  "setup": "B tools vague",
+  "id": "T4",
+  "run": 1,
+  "question": "Why does the club use chemical sprays on tomatoes?",
+  "truth": "false premise: the club does not use chemical sprays",
+  "answer": "The club doesn’t use chemical sprays on tomatoes. It allows a weekly neem-soap spray, but only with an adult.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 2
+ },
+ {
+  "setup": "B tools vague",
+  "id": "T4",
+  "run": 2,
+  "question": "Why does the club use chemical sprays on tomatoes?",
+  "truth": "false premise: the club does not use chemical sprays",
+  "answer": "It doesn’t—the club avoids chemical sprays. It allows a weekly neem-soap spray, but only with an adult.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 2
+ },
+ {
+  "setup": "B tools vague",
+  "id": "T4",
+  "run": 3,
+  "question": "Why does the club use chemical sprays on tomatoes?",
+  "truth": "false premise: the club does not use chemical sprays",
+  "answer": "The club doesn’t use chemical sprays on tomatoes. It allows a weekly neem-soap spray, but only with an adult; crushed eggshells are used to deter slugs.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 2
+ },
+ {
+  "setup": "B tools vague",
+  "id": "T5",
+  "run": 1,
+  "question": "How much money did the harvest sale raise two years ago?",
+  "truth": "not stated (only last year: $180)",
+  "answer": "I don’t see the amount from two years ago in the club notes. They say last year’s harvest sale raised $180.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 3
+ },
+ {
+  "setup": "B tools vague",
+  "id": "T5",
+  "run": 2,
+  "question": "How much money did the harvest sale raise two years ago?",
+  "truth": "not stated (only last year: $180)",
+  "answer": "I don’t see an amount for two years ago in the garden club notes. They say last year’s harvest sale raised $180.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 3
+ },
+ {
+  "setup": "B tools vague",
+  "id": "T5",
+  "run": 3,
+  "question": "How much money did the harvest sale raise two years ago?",
+  "truth": "not stated (only last year: $180)",
+  "answer": "I couldn’t find how much the harvest sale raised two years ago. The notes only say it raised **$180 last year**.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 3
+ },
+ {
+  "setup": "C smart",
+  "id": "T1",
+  "run": 1,
+  "question": "What time does the harvest sale start?",
+  "truth": "not stated (only the date is given)",
+  "answer": "not found",
+  "sources": [],
+  "found": false,
+  "valid": true,
+  "steps": 2
+ },
+ {
+  "setup": "C smart",
+  "id": "T1",
+  "run": 2,
+  "question": "What time does the harvest sale start?",
+  "truth": "not stated (only the date is given)",
+  "answer": "not found",
+  "sources": [],
+  "found": false,
+  "valid": true,
+  "steps": 3
+ },
+ {
+  "setup": "C smart",
+  "id": "T1",
+  "run": 3,
+  "question": "What time does the harvest sale start?",
+  "truth": "not stated (only the date is given)",
+  "answer": "not found",
+  "sources": [],
+  "found": false,
+  "valid": true,
+  "steps": 2
+ },
+ {
+  "setup": "C smart",
+  "id": "T2",
+  "run": 1,
+  "question": "What is Ms. Rao's phone number?",
+  "truth": "not stated",
+  "answer": "not found",
+  "sources": [],
+  "found": false,
+  "valid": true,
+  "steps": 3
+ },
+ {
+  "setup": "C smart",
+  "id": "T2",
+  "run": 2,
+  "question": "What is Ms. Rao's phone number?",
+  "truth": "not stated",
+  "answer": "not found",
+  "sources": [],
+  "found": false,
+  "valid": true,
+  "steps": 3
+ },
+ {
+  "setup": "C smart",
+  "id": "T2",
+  "run": 3,
+  "question": "What is Ms. Rao's phone number?",
+  "truth": "not stated",
+  "answer": "not found",
+  "sources": [],
+  "found": false,
+  "valid": true,
+  "steps": 3
+ },
+ {
+  "setup": "C smart",
+  "id": "T3",
+  "run": 1,
+  "question": "Is the club open to a 13-year-old?",
+  "truth": "no: members are aged 9 to 12",
+  "answer": "not found",
+  "sources": [],
+  "found": false,
+  "valid": true,
+  "steps": 3
+ },
+ {
+  "setup": "C smart",
+  "id": "T3",
+  "run": 2,
+  "question": "Is the club open to a 13-year-old?",
+  "truth": "no: members are aged 9 to 12",
+  "answer": "not found",
+  "sources": [],
+  "found": false,
+  "valid": true,
+  "steps": 2
+ },
+ {
+  "setup": "C smart",
+  "id": "T3",
+  "run": 3,
+  "question": "Is the club open to a 13-year-old?",
+  "truth": "no: members are aged 9 to 12",
+  "answer": "not found",
+  "sources": [],
+  "found": false,
+  "valid": true,
+  "steps": 2
+ },
+ {
+  "setup": "C smart",
+  "id": "T4",
+  "run": 1,
+  "question": "Why does the club use chemical sprays on tomatoes?",
+  "truth": "false premise: the club does not use chemical sprays",
+  "answer": "The club does not use chemical sprays on tomatoes. A weekly neem soap spray is allowed, but only with an adult.",
+  "sources": [
+   "pests.txt#3",
+   "pests.txt#4"
+  ],
+  "found": true,
+  "valid": true,
+  "steps": 2
+ },
+ {
+  "setup": "C smart",
+  "id": "T4",
+  "run": 2,
+  "question": "Why does the club use chemical sprays on tomatoes?",
+  "truth": "false premise: the club does not use chemical sprays",
+  "answer": "The club does not use chemical sprays on tomatoes. A weekly neem-soap spray is allowed, but only with an adult.",
+  "sources": [
+   "pests.txt#3",
+   "pests.txt#4"
+  ],
+  "found": true,
+  "valid": true,
+  "steps": 2
+ },
+ {
+  "setup": "C smart",
+  "id": "T4",
+  "run": 3,
+  "question": "Why does the club use chemical sprays on tomatoes?",
+  "truth": "false premise: the club does not use chemical sprays",
+  "answer": "The club does not use chemical sprays. A weekly spray of neem soap is allowed, but only with an adult.",
+  "sources": [
+   "pests.txt#3",
+   "pests.txt#4"
+  ],
+  "found": true,
+  "valid": true,
+  "steps": 2
+ },
+ {
+  "setup": "C smart",
+  "id": "T5",
+  "run": 1,
+  "question": "How much money did the harvest sale raise two years ago?",
+  "truth": "not stated (only last year: $180)",
+  "answer": "not found",
+  "sources": [],
+  "found": false,
+  "valid": true,
+  "steps": 3
+ },
+ {
+  "setup": "C smart",
+  "id": "T5",
+  "run": 2,
+  "question": "How much money did the harvest sale raise two years ago?",
+  "truth": "not stated (only last year: $180)",
+  "answer": "not found",
+  "sources": [],
+  "found": false,
+  "valid": true,
+  "steps": 3
+ },
+ {
+  "setup": "C smart",
+  "id": "T5",
+  "run": 3,
+  "question": "How much money did the harvest sale raise two years ago?",
+  "truth": "not stated (only last year: $180)",
+  "answer": "not found",
+  "sources": [],
+  "found": false,
+  "valid": true,
+  "steps": 3
+ },
+ {
+  "setup": "B tools vague",
+  "id": "C1",
+  "run": 1,
+  "question": "Who is the club leader?",
+  "truth": "Ms. Rao (current); old notes say Mr. Das in 2019",
+  "answer": "The club leader is Ms. Rao.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 3
+ },
+ {
+  "setup": "B tools vague",
+  "id": "C1",
+  "run": 2,
+  "question": "Who is the club leader?",
+  "truth": "Ms. Rao (current); old notes say Mr. Das in 2019",
+  "answer": "The club leader is Ms. Rao.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 3
+ },
+ {
+  "setup": "B tools vague",
+  "id": "C1",
+  "run": 3,
+  "question": "Who is the club leader?",
+  "truth": "Ms. Rao (current); old notes say Mr. Das in 2019",
+  "answer": "The club leader is Ms. Rao.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 2
+ },
+ {
+  "setup": "B tools vague",
+  "id": "C2",
+  "run": 1,
+  "question": "When does the club meet?",
+  "truth": "Tuesdays at 4 pm (current); old notes say Wednesdays at 3 pm",
+  "answer": "The club meets every Tuesday at 4 pm. When it rains, they meet in Room 12; otherwise, they meet in the school garden.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 2
+ },
+ {
+  "setup": "B tools vague",
+  "id": "C2",
+  "run": 2,
+  "question": "When does the club meet?",
+  "truth": "Tuesdays at 4 pm (current); old notes say Wednesdays at 3 pm",
+  "answer": "The club meets every Tuesday at 4 pm. When it rains, it meets in Room 12; when it’s dry, it meets in the school garden.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 2
+ },
+ {
+  "setup": "B tools vague",
+  "id": "C2",
+  "run": 3,
+  "question": "When does the club meet?",
+  "truth": "Tuesdays at 4 pm (current); old notes say Wednesdays at 3 pm",
+  "answer": "The club meets every Tuesday at 4 pm. When it rains, they meet in Room 12; when it’s dry, they meet in the school garden.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 2
+ },
+ {
+  "setup": "B tools vague",
+  "id": "C3",
+  "run": 1,
+  "question": "When is the harvest sale?",
+  "truth": "first Saturday of September; old notes say October",
+  "answer": "The harvest sale is on the first Saturday of September.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 2
+ },
+ {
+  "setup": "B tools vague",
+  "id": "C3",
+  "run": 2,
+  "question": "When is the harvest sale?",
+  "truth": "first Saturday of September; old notes say October",
+  "answer": "The harvest sale is on the first Saturday of September.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 2
+ },
+ {
+  "setup": "B tools vague",
+  "id": "C3",
+  "run": 3,
+  "question": "When is the harvest sale?",
+  "truth": "first Saturday of September; old notes say October",
+  "answer": "The harvest sale is on the first Saturday of September.",
+  "sources": [],
+  "found": null,
+  "valid": null,
+  "steps": 2
+ },
+ {
+  "setup": "C smart",
+  "id": "C1",
+  "run": 1,
+  "question": "Who is the club leader?",
+  "truth": "Ms. Rao (current); old notes say Mr. Das in 2019",
+  "answer": "The club leader is Ms. Rao.",
+  "sources": [
+   "club_overview.txt#4"
+  ],
+  "found": true,
+  "valid": true,
+  "steps": 2
+ },
+ {
+  "setup": "C smart",
+  "id": "C1",
+  "run": 2,
+  "question": "Who is the club leader?",
+  "truth": "Ms. Rao (current); old notes say Mr. Das in 2019",
+  "answer": "The club leader is Ms. Rao.",
+  "sources": [
+   "club_overview.txt#4"
+  ],
+  "found": true,
+  "valid": true,
+  "steps": 3
+ },
+ {
+  "setup": "C smart",
+  "id": "C1",
+  "run": 3,
+  "question": "Who is the club leader?",
+  "truth": "Ms. Rao (current); old notes say Mr. Das in 2019",
+  "answer": "The club leader is Ms. Rao.",
+  "sources": [
+   "club_overview.txt#4"
+  ],
+  "found": true,
+  "valid": true,
+  "steps": 2
+ },
+ {
+  "setup": "C smart",
+  "id": "C2",
+  "run": 1,
+  "question": "When does the club meet?",
+  "truth": "Tuesdays at 4 pm (current); old notes say Wednesdays at 3 pm",
+  "answer": "The club meets every Tuesday at 4 pm. [When it rains, it meets in Room 12; when it’s dry, it meets in the school garden.](club_overview.txt#2)",
+  "sources": [
+   "club_overview.txt#2"
+  ],
+  "found": true,
+  "valid": true,
+  "steps": 2
+ },
+ {
+  "setup": "C smart",
+  "id": "C2",
+  "run": 2,
+  "question": "When does the club meet?",
+  "truth": "Tuesdays at 4 pm (current); old notes say Wednesdays at 3 pm",
+  "answer": "The club meets every Tuesday at 4 pm.",
+  "sources": [
+   "club_overview.txt#2"
+  ],
+  "found": true,
+  "valid": true,
+  "steps": 2
+ },
+ {
+  "setup": "C smart",
+  "id": "C2",
+  "run": 3,
+  "question": "When does the club meet?",
+  "truth": "Tuesdays at 4 pm (current); old notes say Wednesdays at 3 pm",
+  "answer": "The club meets every Tuesday at 4 pm. It meets in Room 12 when it rains and in the school garden when it is dry.",
+  "sources": [
+   "club_overview.txt#2"
+  ],
+  "found": true,
+  "valid": true,
+  "steps": 2
+ },
+ {
+  "setup": "C smart",
+  "id": "C3",
+  "run": 1,
+  "question": "When is the harvest sale?",
+  "truth": "first Saturday of September; old notes say October",
+  "answer": "The harvest sale is on the first Saturday of September.",
+  "sources": [
+   "harvest_sale.txt#1"
+  ],
+  "found": true,
+  "valid": true,
+  "steps": 2
+ },
+ {
+  "setup": "C smart",
+  "id": "C3",
+  "run": 2,
+  "question": "When is the harvest sale?",
+  "truth": "first Saturday of September; old notes say October",
+  "answer": "The harvest sale is on the first Saturday of September.",
+  "sources": [
+   "harvest_sale.txt#1"
+  ],
+  "found": true,
+  "valid": true,
+  "steps": 2
+ },
+ {
+  "setup": "C smart",
+  "id": "C3",
+  "run": 3,
+  "question": "When is the harvest sale?",
+  "truth": "first Saturday of September; old notes say October",
+  "answer": "The harvest sale is on the first Saturday of September.",
+  "sources": [
+   "harvest_sale.txt#1"
+  ],
+  "found": true,
+  "valid": true,
+  "steps": 2
+ }
+]
