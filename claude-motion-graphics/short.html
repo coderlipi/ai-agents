@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plantwink — 15s promo (Shorts 9:16)</title>
+<style>
+  html,body{margin:0;height:100%;background:#0d1411;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center}
+  canvas{display:block;width:min(100vw,calc(100vh*9/16));height:min(100vh,calc(100vw*16/9))}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+(() => {
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d');
+  const W = 1080, H = 1920, DUR = 15, TAU = Math.PI * 2;
+  const CX = W / 2;
+  const FONT = '"Segoe UI","Helvetica Neue",Helvetica,Arial,sans-serif';
+
+  // Shorts safe area: the top ~250 px (search / menu) and bottom ~480 px (title, channel,
+  // captions) are covered by YouTube UI, and the action buttons sit at the right edge from
+  // about y = 1000 down. All copy stays within x 90..910, y 300..1400.
+
+  const C = {
+    cream: '#F6F1E5', blob: '#EDE4CF', ink: '#163B2C', green: '#2E9A5E',
+    leaf: '#47B26F', leafDark: '#2F8A52', dry: '#BCA75C', dryDark: '#8F7F3F',
+    pot: '#D0693F', potDark: '#A9532F', soilDry: '#B08E66', soilWet: '#4A3122',
+    water: '#38A6E8', mute: '#5F6F66', sun: '#F4B63F', white: '#FFFFFF'
+  };
+
+  // ---------- helpers ----------
+  const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const P = (t, a, b) => clamp((t - a) / (b - a));
+  const E = {
+    out:   k => 1 - Math.pow(1 - k, 3),
+    out5:  k => 1 - Math.pow(1 - k, 5),
+    in:    k => k * k * k,
+    inOut: k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2,
+    back:  k => { const c1 = 1.70158, c3 = c1 + 1; return k <= 0 ? 0 : 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); }
+  };
+  const hash = i => { const s = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
+  const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const mix = (a, b, k) => { k = clamp(k); const A = rgb(a), B = rgb(b);
+    return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], k))).join(',')})`; };
+
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function txt(s, x, y, size, weight, color, align = 'left', alpha = 1) {
+    if (alpha <= 0) return;
+    ctx.save();
+    ctx.globalAlpha *= clamp(alpha);
+    ctx.font = `${weight} ${size}px ${FONT}`;
+    ctx.fillStyle = color;
+    ctx.textAlign = align;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(s, x, y);
+    ctx.restore();
+  }
+  // Largest size <= `size` at which `s` fits in `maxW` pixels.
+  function fitSize(s, size, weight, maxW) {
+    ctx.save();
+    ctx.font = `${weight} ${size}px ${FONT}`;
+    const w = ctx.measureText(s).width;
+    ctx.restore();
+    return w > maxW ? Math.floor(size * maxW / w) : size;
+  }
+  function leafPath(len, wid = 0.3) {
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(len * .5, -len * wid, len, 0);
+    ctx.quadraticCurveTo(len * .5, len * wid, 0, 0);
+    ctx.closePath();
+  }
+  function drop(x, y, r, color, alpha = 1) {
+    if (alpha <= 0) return;
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.translate(x, y);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 2.1);
+    ctx.bezierCurveTo(r * .6, -r * 1.1, r, -r * .4, r, 0);
+    ctx.arc(0, 0, r, 0, Math.PI);
+    ctx.bezierCurveTo(-r, -r * .4, -r * .6, -r * 1.1, 0, -r * 2.1);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // ---------- characters ----------
+  function drawLogo(x, y, size, open) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size / 240, size / 240);
+    const g = ctx.createLinearGradient(0, -120, 0, 120);
+    g.addColorStop(0, '#48BB77'); g.addColorStop(1, '#22784A');
+    rr(-120, -120, 240, 240, 66); ctx.fillStyle = g; ctx.fill();
+    ctx.rotate(-0.28);
+    ctx.beginPath();
+    ctx.moveTo(0, 90);
+    ctx.bezierCurveTo(-100, 50, -86, -62, 0, -98);
+    ctx.bezierCurveTo(86, -62, 100, 50, 0, 90);
+    ctx.closePath();
+    ctx.fillStyle = C.cream; ctx.fill();
+    ctx.strokeStyle = C.cream; ctx.lineWidth = 12; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, 86); ctx.lineTo(0, 110); ctx.stroke();
+    // face
+    ctx.fillStyle = C.ink;
+    ctx.beginPath(); ctx.ellipse(-28, -8, 10, 13, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 7;
+    if (open > 0.2) {
+      ctx.beginPath(); ctx.ellipse(28, -8, 10, 13 * open, 0, 0, TAU); ctx.fill();
+    } else {
+      ctx.beginPath(); ctx.moveTo(15, -5); ctx.quadraticCurveTo(28, -20, 41, -5); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(0, 16, 24, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPlant(cx, by, s, droop, wet, t) {
+    const health = clamp(1 - droop);
+    ctx.save();
+    ctx.translate(cx, by);
+    ctx.scale(s, s);
+
+    // floor shadow
+    ctx.fillStyle = 'rgba(22,59,44,0.10)';
+    ctx.beginPath(); ctx.ellipse(0, 8, 195, 22, 0, 0, TAU); ctx.fill();
+
+    // pot body
+    ctx.fillStyle = C.pot;
+    ctx.beginPath();
+    ctx.moveTo(-148, -225); ctx.lineTo(148, -225); ctx.lineTo(110, -4);
+    ctx.quadraticCurveTo(108, 5, 98, 5); ctx.lineTo(-98, 5);
+    ctx.quadraticCurveTo(-108, 5, -110, -4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(120,50,20,0.22)';
+    ctx.beginPath(); ctx.moveTo(92, -225); ctx.lineTo(148, -225); ctx.lineTo(110, -4); ctx.lineTo(74, -4); ctx.closePath(); ctx.fill();
+    // rim
+    rr(-168, -270, 336, 54, 16); ctx.fillStyle = C.pot; ctx.fill();
+    ctx.fillStyle = 'rgba(120,50,20,0.18)'; ctx.fillRect(-148, -216, 296, 12);
+    // soil
+    ctx.fillStyle = mix(C.soilDry, C.soilWet, wet);
+    ctx.beginPath(); ctx.ellipse(0, -268, 146, 15, 0, 0, TAU); ctx.fill();
+    if (wet < 1) {
+      ctx.strokeStyle = `rgba(110,74,44,${(1 - wet) * 0.9})`; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-100, -270); ctx.lineTo(-70, -265); ctx.lineTo(-52, -272);
+      ctx.moveTo(30, -264); ctx.lineTo(58, -271); ctx.lineTo(90, -266);
+      ctx.moveTo(-20, -275); ctx.lineTo(4, -269);
+      ctx.stroke();
+    }
+
+    // pot face
+    const eyeRy = lerp(3.5, 11, health);
+    ctx.fillStyle = C.ink;
+    ctx.beginPath(); ctx.ellipse(-50, -128, 10, eyeRy, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(50, -128, 10, eyeRy, 0, 0, TAU); ctx.fill();
+    if (droop > 0.6) { // tired brows
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      ctx.globalAlpha = P(droop, 0.6, 0.9);
+      ctx.beginPath(); ctx.moveTo(-68, -152); ctx.lineTo(-34, -146); ctx.moveTo(68, -152); ctx.lineTo(34, -146); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = `rgba(242,140,120,${health * 0.55})`;
+    ctx.beginPath(); ctx.arc(-86, -98, 15, 0, TAU); ctx.arc(86, -98, 15, 0, TAU); ctx.fill();
+    const mood = lerp(-1, 1, health);
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-26, -86); ctx.quadraticCurveTo(0, -86 + mood * 26, 26, -86); ctx.stroke();
+    // sweat
+    const sw = P(droop, 0.8, 1) * (1 - wet);
+    drop(112, -150 + ((t * 30) % 30), 9, '#7CC7F0', sw);
+
+    // stem
+    const base = -268, Hs = 390;
+    const p0 = { x: 0, y: base };
+    const p1 = { x: -10 * health, y: base - Hs * 0.55 };
+    const p2 = { x: droop * 175 + Math.sin(t * 1.6) * 6 * health, y: base - Hs * (1 - droop * 0.42) };
+    const bez = u => ({
+      x: (1 - u) * (1 - u) * p0.x + 2 * (1 - u) * u * p1.x + u * u * p2.x,
+      y: (1 - u) * (1 - u) * p0.y + 2 * (1 - u) * u * p1.y + u * u * p2.y
+    });
+    ctx.strokeStyle = mix(C.dryDark, C.leafDark, health); ctx.lineWidth = 13;
+    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y); ctx.stroke();
+
+    const leaves = [[.28, -1, 150], [.4, 1, 165], [.54, -1, 172], [.68, 1, 160], [.82, -1, 140], [.93, 1, 118], [1, 0, 108]];
+    leaves.forEach(([u, side, len], i) => {
+      const pt = bez(u);
+      let a = side === 1 ? lerp(-0.61, 0.79, droop)
+            : side === -1 ? lerp(-2.53, -3.93, droop)
+            : lerp(-1.5, 0.55, droop);
+      a += Math.sin(t * 1.8 + i * 1.3) * 0.05;
+      const L = len * (1 - 0.15 * clamp(droop));
+      ctx.save();
+      ctx.translate(pt.x, pt.y); ctx.rotate(a);
+      leafPath(L);
+      ctx.fillStyle = i % 2 ? mix(C.dryDark, C.leafDark, health) : mix(C.dry, C.leaf, health);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(L * 0.82, 0); ctx.stroke();
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
+  function drawSun(x, y, t, a) {
+    if (a <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(244,182,63,0.18)';
+    ctx.beginPath(); ctx.arc(0, 0, 150 + Math.sin(t * 3) * 10, 0, TAU); ctx.fill();
+    ctx.rotate(t * 0.35);
+    ctx.strokeStyle = C.sun; ctx.lineWidth = 12; ctx.lineCap = 'round';
+    for (let i = 0; i < 10; i++) {
+      ctx.rotate(TAU / 10);
+      const pulse = 10 * Math.sin(t * 5 + i);
+      ctx.beginPath(); ctx.moveTo(0, -98); ctx.lineTo(0, -126 - pulse); ctx.stroke();
+    }
+    ctx.fillStyle = C.sun;
+    ctx.beginPath(); ctx.arc(0, 0, 76, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCloud(x, y, sc, a) {
+    if (a <= 0 || sc <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.translate(x, y); ctx.scale(sc, sc);
+    ctx.fillStyle = '#CFE7F6';
+    ctx.beginPath();
+    ctx.arc(-70, 8, 46, 0, TAU); ctx.arc(-14, -20, 62, 0, TAU);
+    ctx.arc(50, 0, 52, 0, TAU); ctx.arc(92, 22, 34, 0, TAU);
+    ctx.fill();
+    rr(-116, 8, 242, 52, 26); ctx.fill();
+    ctx.restore();
+  }
+
+  // Phone: sits right of centre in scene 2, its right edge clear of the Shorts action buttons.
+  const PHONE = { x: 690, y: 900, s: 0.8 };
+
+  function drawPhone(t) {
+    if (t < 3.7) return;
+    const k = E.back(P(t, 3.7, 4.55));
+    const w = 430, h = 800;
+    ctx.save();
+    ctx.translate(PHONE.x, PHONE.y + (1 - k) * 1400);
+    ctx.rotate((1 - k) * 0.18);
+    ctx.scale(PHONE.s, PHONE.s);
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(22,59,44,0.28)'; ctx.shadowBlur = 70; ctx.shadowOffsetY = 30;
+    rr(-w / 2, -h / 2, w, h, 66); ctx.fillStyle = '#13221B'; ctx.fill();
+    ctx.restore();
+
+    const sx = -w / 2 + 16, sy = -h / 2 + 16, sw = w - 32, sh = h - 32;
+    ctx.save();
+    rr(sx, sy, sw, sh, 52); ctx.clip();
+    const g = ctx.createLinearGradient(0, sy, 0, sy + sh);
+    g.addColorStop(0, '#E8F4EB'); g.addColorStop(1, '#C9E5D3');
+    ctx.fillStyle = g; ctx.fillRect(sx, sy, sw, sh);
+    rr(-60, sy + 14, 120, 32, 16); ctx.fillStyle = '#13221B'; ctx.fill();
+    txt('9:41', 0, sy + 150, 112, 300, C.ink, 'center');
+    txt('Monday, June 8', 0, sy + 228, 30, 600, C.mute, 'center');
+
+    // notification card
+    const ck = E.back(P(t, 4.45, 5.0));
+    if (ck > 0) {
+      const cw = sw - 36, ch = 250, cx = sx + 18;
+      const cy = lerp(sy - 280, sy + 290, ck);
+      ctx.save();
+      ctx.shadowColor = 'rgba(22,59,44,0.18)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
+      rr(cx, cy, cw, ch, 30); ctx.fillStyle = C.white; ctx.fill();
+      ctx.restore();
+      drawLogo(cx + 46, cy + 46, 50, 0);
+      txt('PLANTWINK', cx + 84, cy + 46, 21, 700, C.mute);
+      txt('now', cx + cw - 24, cy + 46, 21, 500, C.mute, 'right');
+      txt('Fern is thirsty', cx + 24, cy + 104, 34, 800, C.ink);
+      txt('Give it 250 ml of water.', cx + 24, cy + 144, 25, 500, C.mute);
+
+      // button
+      const done = E.inOut(P(t, 5.25, 5.45));
+      const press = 1 - 0.06 * Math.sin(Math.PI * P(t, 5.1, 5.3));
+      const bw = cw - 48, bh = 56, bxc = cx + 24 + bw / 2, byc = cy + 172 + bh / 2;
+      ctx.save();
+      ctx.translate(bxc, byc); ctx.scale(press, press);
+      rr(-bw / 2, -bh / 2, bw, bh, 28); ctx.fillStyle = mix(C.green, '#1E6E43', done); ctx.fill();
+      txt('Water now', 0, 1, 27, 700, C.white, 'center', 1 - done);
+      if (done > 0) {
+        ctx.globalAlpha = done;
+        txt('Watered', 18, 1, 27, 700, C.white, 'center');
+        ctx.strokeStyle = C.white; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(-76, 0); ctx.lineTo(-67, 9); ctx.lineTo(-50, -9); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      ctx.restore();
+
+      // tap
+      const fa = P(t, 4.85, 5.05) * (1 - P(t, 5.4, 5.6));
+      if (fa > 0) {
+        ctx.save();
+        ctx.globalAlpha = fa;
+        const fr = 32 * (1 - 0.15 * Math.sin(Math.PI * P(t, 5.1, 5.3)));
+        ctx.fillStyle = 'rgba(22,59,44,0.28)';
+        ctx.beginPath(); ctx.arc(bxc + 118, byc + 6, fr, 0, TAU); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 4; ctx.stroke();
+        ctx.restore();
+      }
+      const rk = P(t, 5.2, 5.8);
+      if (rk > 0 && rk < 1) {
+        ctx.strokeStyle = `rgba(46,154,94,${(1 - rk) * 0.6})`; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(bxc + 118, byc + 6, 30 + E.out(rk) * 130, 0, TAU); ctx.stroke();
+      }
+    }
+    ctx.restore();
+    ctx.restore();
+  }
+
+  // ---------- scenes ----------
+  function background(t) {
+    ctx.fillStyle = C.cream; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = C.blob;
+    ctx.beginPath(); ctx.arc(960 + Math.sin(t * .4) * 30, 1760, 420, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(90, 140 + Math.cos(t * .5) * 20, 260, 0, TAU); ctx.fill();
+  }
+
+  function scene12(t) {
+    background(t);
+
+    // sun (scene 1): left of the plant, under the headline
+    drawSun(205, 905, t, E.out(P(t, 0, 0.8)) * (1 - P(t, 3.5, 4.2)));
+
+    // plant state: centred under the copy in scene 1, then shrinks to the lower left beside the phone
+    const mv = E.inOut(P(t, 3.6, 4.5));
+    const cx = lerp(CX, 285, mv), sc = lerp(1.0, 0.72, mv), by = lerp(1450, 1470, mv);
+    let droop = lerp(0.45, 1, E.inOut(P(t, 0.1, 2.8)));
+    if (t > 5.75) droop = lerp(1, 0, E.back(P(t, 5.75, 7.0)));
+    const wet = E.inOut(P(t, 5.6, 6.4));
+    const soilY = by - 268 * sc;
+
+    // cloud + rain (behind plant)
+    const cIn = E.back(P(t, 5.15, 5.5)), cOut = P(t, 6.1, 6.45);
+    // As the fern straightens (from 5.75 s), the cloud slides left out of its way.
+    // y = 790 keeps it above the straightened fern and well below the headline.
+    const cloudY = 790;
+    const cDx = -320 * E.inOut(P(t, 5.8, 6.2));
+    drawCloud(cx + cDx, cloudY, cIn * 0.85, 1 - cOut);
+    for (let i = 0; i < 10; i++) {
+      const st = 5.35 + i * 0.065, lt = (t - st) / 0.38;
+      if (lt < 0 || lt > 1) continue;
+      const x = cx + (hash(i) - 0.5) * 220 * sc;
+      drop(x, lerp(cloudY + 20, soilY, lt * lt), 11, C.water);
+    }
+
+    drawPlant(cx, by, sc, droop, wet, t);
+
+    // splashes (in front)
+    for (let i = 0; i < 10; i++) {
+      const lt = (t - (5.35 + i * 0.065 + 0.38)) / 0.3;
+      if (lt < 0 || lt > 1) continue;
+      const x = cx + (hash(i) - 0.5) * 220 * sc;
+      ctx.strokeStyle = `rgba(56,166,232,${1 - lt})`; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.ellipse(x, soilY, 8 + lt * 30, 3 + lt * 7, 0, Math.PI, TAU); ctx.stroke();
+    }
+
+    // scene 1 copy: stacked and centred in the upper-middle of the frame
+    const o1 = E.inOut(P(t, 3.15, 3.65)), a1 = 1 - o1, d1 = -50 * o1;
+    let k = E.out(P(t, 0.35, 1.05));
+    txt('Your fern is', CX, 400 + (1 - k) * 60 + d1, 118, 800, C.ink, 'center', k * a1);
+    k = E.out(P(t, 0.6, 1.3));
+    if (k > 0 && a1 > 0) {
+      ctx.save();
+      ctx.translate(CX, 545 + (1 - k) * 60 + d1);
+      ctx.rotate(0.05 * E.inOut(P(t, 1.8, 2.9)));
+      txt('thirsty.', 0, 0, 170, 800, C.pot, 'center', k * a1);
+      ctx.restore();
+    }
+    k = E.out(P(t, 1.2, 1.9));
+    txt('Day 9 without water.', CX, 685 + (1 - k) * 40 + d1, 48, 600, C.mute, 'center', k * a1);
+
+    // scene 2 copy: two centred lines so the words stay large on a narrow screen
+    k = E.out(P(t, 3.95, 4.55));
+    let o = E.inOut(P(t, 5.5, 5.8));
+    let y = 360 + (1 - k) * 40 - o * 40, a = k * (1 - o);
+    txt('Plantwink gives', CX, y, 92, 800, C.ink, 'center', a);
+    txt('you a wink.', CX, y + 104, 92, 800, C.ink, 'center', a);
+    k = E.out(P(t, 5.8, 6.4));
+    y = 360 + (1 - k) * 40;
+    txt('One tap.', CX, y, 92, 800, C.ink, 'center', k);
+    txt('Happy fern.', CX, y + 104, 92, 800, C.ink, 'center', k);
+
+    drawPhone(t);
+  }
+
+  function featureIcon(i, t) {
+    ctx.save();
+    ctx.fillStyle = C.white; ctx.strokeStyle = C.white;
+    ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (i === 0) { // bell
+      const st = 8.85, dt = t - st;
+      if (dt > 0) ctx.rotate(Math.sin(dt * 16) * 0.38 * Math.exp(-dt * 2.2));
+      ctx.beginPath();
+      ctx.moveTo(-30, 20); ctx.quadraticCurveTo(-24, 14, -24, -2);
+      ctx.bezierCurveTo(-24, -34, 24, -34, 24, -2);
+      ctx.quadraticCurveTo(24, 14, 30, 20); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 28, 8, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -32, 5, 0, TAU); ctx.fill();
+    } else if (i === 1) { // calendar + check
+      rr(-32, -26, 64, 58, 9); ctx.stroke();
+      ctx.fillRect(-32, -26, 64, 14);
+      ctx.beginPath(); ctx.moveTo(-16, -36); ctx.lineTo(-16, -22); ctx.moveTo(16, -36); ctx.lineTo(16, -22); ctx.stroke();
+      const c = E.out(P(t, 9.25, 9.65));
+      if (c > 0) {
+        const pts = [[-15, 8], [-4, 19], [17, -3]];
+        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+        if (c < 0.4) { const q = c / 0.4; ctx.lineTo(lerp(pts[0][0], pts[1][0], q), lerp(pts[0][1], pts[1][1], q)); }
+        else { const q = (c - 0.4) / 0.6; ctx.lineTo(pts[1][0], pts[1][1]); ctx.lineTo(lerp(pts[1][0], pts[2][0], q), lerp(pts[1][1], pts[2][1], q)); }
+        ctx.stroke();
+      }
+    } else { // sprout
+      const g = E.back(P(t, 9.5, 10.2));
+      ctx.beginPath(); ctx.moveTo(-34, 34); ctx.lineTo(34, 34); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 34); ctx.lineTo(0, 34 - 26 - 30 * g); ctx.stroke();
+      if (g > 0) {
+        const top = 34 - 26 - 30 * g;
+        ctx.save(); ctx.translate(0, top + 14); ctx.rotate(-0.6); ctx.scale(g, g); leafPath(38, 0.38); ctx.fill(); ctx.restore();
+        ctx.save(); ctx.translate(0, top + 4); ctx.rotate(-2.5); ctx.scale(g, g); leafPath(34, 0.38); ctx.fill(); ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+
+  const FEATURES = [
+    ['Smart reminders', 'Timed to light, season', 'and soil type.'],
+    ['A plan per plant', 'Ferns, cacti and', 'everything between.'],
+    ['Growth diary', 'Photos and tips to', 'watch them thrive.']
+  ];
+
+  function scene3(t) {
+    // the dark wipe grows out of the phone, as in the landscape cut
+    const r = lerp(0, 2300, E.inOut(P(t, 7.2, 7.9)));
+    if (r <= 0) return;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(PHONE.x, PHONE.y, r, 0, TAU); ctx.clip();
+    ctx.fillStyle = C.ink; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,0.035)';
+    ctx.beginPath(); ctx.arc(980, 180, 380, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(90, 1780, 300, 0, TAU); ctx.fill();
+
+    const ex = i => E.inOut(P(t, 10.95 + i * 0.08, 11.4 + i * 0.08));
+    let k = E.out(P(t, 7.75, 8.35)), e = ex(0);
+    const hy = 370 + (1 - k) * 50 - e * 60, ha = k * (1 - e);
+    txt('Built for forgetful', CX, hy, 84, 800, C.white, 'center', ha);
+    txt('plant parents.', CX, hy + 96, 84, 800, C.white, 'center', ha);
+
+    // cards stacked vertically: icon on the left, copy on the right
+    const cw = 820, chh = 250, x0 = (W - cw) / 2 - 20;
+    FEATURES.forEach(([title, l1, l2], i) => {
+      const st = 8.1 + i * 0.22;
+      const kk = E.back(P(t, st, st + 0.7));
+      const a = P(t, st, st + 0.3) * (1 - ex(i + 1));
+      if (a <= 0) return;
+      const y0 = 580 + i * 280 + (1 - kk) * 140 - ex(i + 1) * 80;
+      ctx.save();
+      ctx.globalAlpha = a;
+      rr(x0, y0, cw, chh, 36); ctx.fillStyle = C.cream; ctx.fill();
+      txt('0' + (i + 1), x0 + cw - 40, y0 + 58, 44, 800, 'rgba(46,154,94,0.35)', 'right');
+      ctx.save();
+      ctx.translate(x0 + 120, y0 + chh / 2);
+      ctx.fillStyle = C.green;
+      ctx.beginPath(); ctx.arc(0, 0, 64, 0, TAU); ctx.fill();
+      featureIcon(i, t);
+      ctx.restore();
+      txt(title, x0 + 228, y0 + 72, 48, 800, C.ink);
+      txt(l1, x0 + 228, y0 + 140, 32, 500, C.mute);
+      txt(l2, x0 + 228, y0 + 184, 32, 500, C.mute);
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
+  function scene4(t) {
+    const r = lerp(0, 1250, E.inOut(P(t, 11.2, 11.85)));
+    if (r <= 0) return;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(CX, 960, r, 0, TAU); ctx.clip();
+    ctx.fillStyle = C.cream; ctx.fillRect(0, 0, W, H);
+
+    // drifting leaves
+    const lt = t - 11.2;
+    for (let i = 0; i < 14; i++) {
+      const s = hash(i + 3);
+      const x = 60 + hash(i + 7) * 960 + Math.sin(lt * 1.2 + i) * 30;
+      const y = ((lt * (50 + s * 60) + hash(i + 11) * 2140) % 2140) - 110;
+      ctx.save();
+      ctx.globalAlpha = 0.22 * P(t, 11.6, 12.4);
+      ctx.translate(x, y); ctx.rotate(lt * (s - 0.5) * 1.6 + i);
+      leafPath(40 + s * 30, 0.32); ctx.fillStyle = i % 2 ? C.leaf : C.leafDark; ctx.fill();
+      ctx.restore();
+    }
+
+    // logo
+    const k = E.back(P(t, 11.55, 12.25));
+    if (k > 0) {
+      const open = t < 13.6 ? 1 : lerp(1, 0, E.inOut(P(t, 13.6, 13.8)));
+      ctx.save();
+      ctx.translate(CX, 680);
+      ctx.rotate((1 - k) * -0.5);
+      ctx.scale(k, k);
+      ctx.shadowColor = 'rgba(22,59,44,0.22)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 20;
+      drawLogo(0, 0, 280, open);
+      ctx.restore();
+    }
+
+    // wordmark, sized to fit inside the safe width
+    const word = 'Plantwink', size = fitSize(word, 200, 800, 820);
+    ctx.font = `800 ${size}px ${FONT}`;
+    const total = ctx.measureText(word).width;
+    const x0 = CX - total / 2;
+    for (let i = 0; i < word.length; i++) {
+      const st = 11.95 + i * 0.055;
+      const kk = E.out5(P(t, st, st + 0.6));
+      if (kk <= 0) continue;
+      ctx.font = `800 ${size}px ${FONT}`;
+      const x = x0 + ctx.measureText(word.slice(0, i)).width;
+      txt(word[i], x, 990 + (1 - kk) * 80, size, 800, i < 5 ? C.ink : C.green, 'left', P(t, st, st + 0.3));
+    }
+
+    // tagline
+    const tk = E.out(P(t, 12.85, 13.45));
+    txt('Never forget a leaf.', CX, 1140 + (1 - tk) * 30, 72, 600, '#3D5A4B', 'center', tk);
+    const uk = E.inOut(P(t, 13.25, 13.85));
+    if (uk > 0) {
+      rr(CX - 90 * uk, 1210, 180 * uk, 10, 5); ctx.fillStyle = C.green; ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // ---------- timeline ----------
+  let current = 0;
+  function render(t) {
+    t = clamp(+t || 0, 0, DUR);
+    current = t;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.shadowColor = 'transparent';
+    if (t < 8.0) scene12(t);
+    if (t > 7.2 && t < 11.9) scene3(t);
+    if (t > 11.2) scene4(t);
+  }
+
+  let playing = false, t0 = 0, raf = 0;
+  function frame(now) {
+    if (!playing) return;
+    render(((now - t0) / 1000) % DUR);
+    raf = requestAnimationFrame(frame);
+  }
+
+  // Draw the exact frame at `seconds` and stop playback (for frame-by-frame export).
+  window.seek = seconds => {
+    playing = false;
+    cancelAnimationFrame(raf);
+    render(seconds);
+    return current;
+  };
+  window.play = (from = current) => {
+    cancelAnimationFrame(raf);
+    playing = true;
+    t0 = performance.now() - clamp(from, 0, DUR) * 1000;
+    raf = requestAnimationFrame(frame);
+  };
+  window.pause = () => { playing = false; cancelAnimationFrame(raf); };
+  window.DURATION = DUR;
+  window.FPS_HINT = 60;
+
+  // click / space toggles playback
+  const toggle = () => playing ? window.pause() : window.play(current >= DUR ? 0 : current);
+  cv.addEventListener('click', toggle);
+  addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); toggle(); } });
+
+  // #t=5.2 in the URL shows that frame without playing
+  const m = location.hash.match(/t=([\d.]+)/);
+  if (m) window.seek(parseFloat(m[1]));
+  else { render(0); window.play(0); }
+})();
+</script>
+</body>
+</html>

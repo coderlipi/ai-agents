@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crumb Clock — Promo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #120b07; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Setup ----------
+  var W = 1920, H = 1080, DUR = 15;
+  var cv = document.getElementById("c");
+  var ctx = cv.getContext("2d");
+
+  var SERIF = 'Georgia, "Times New Roman", serif';
+  var SANS = '"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif';
+
+  var C = {
+    cream: "#F7EDE0", paper: "#FFFAF3", ink: "#2B1A10", soft: "#7A5B45",
+    crust: "#C97C37", crustDark: "#9A5524", orange: "#E9772E", peach: "#FBE2C8",
+    wood: "#8B5A35", woodTop: "#A8703F", woodDark: "#6B4127",
+    wicker: "#C49563", wickerDark: "#A87A48", night: "#2B1A10"
+  };
+
+  // ---------- Math / easing ----------
+  function clamp(v, a, b) { a = a === undefined ? 0 : a; b = b === undefined ? 1 : b; return Math.min(b, Math.max(a, v)); }
+  function p(t, a, b) { return clamp((t - a) / (b - a)); }
+  function lerp(a, b, k) { return a + (b - a) * k; }
+  function eo(x) { return 1 - Math.pow(1 - x, 3); }                       // ease-out cubic
+  function eio(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; } // ease-in-out cubic
+  function eback(x) { var c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+
+  // ---------- Drawing helpers ----------
+  function rr(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function font(size, weight, fam, style) {
+    return (style || "") + " " + (weight || "700") + " " + size + "px " + (fam || SANS);
+  }
+
+  function txt(s, x, y, size, o) {
+    o = o || {};
+    ctx.font = font(size, o.w, o.fam, o.style);
+    ctx.fillStyle = o.col || C.ink;
+    ctx.textAlign = o.align || "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(s, x, y);
+  }
+
+  // Fade + rise reveal wrapper
+  function rise(t, start, dur, dist, fn) {
+    var k = eo(p(t, start, start + dur));
+    if (k <= 0) return;
+    ctx.save();
+    ctx.globalAlpha *= k;
+    ctx.translate(0, (1 - k) * dist);
+    fn();
+    ctx.restore();
+  }
+
+  function shadow(col, blur, oy) {
+    ctx.shadowColor = col; ctx.shadowBlur = blur; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = oy || 0;
+  }
+  function noShadow() { ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; }
+
+  function loaf(cx, cy, w, h, col, scoreCol) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.beginPath();
+    ctx.moveTo(-w / 2, h * 0.3);
+    ctx.bezierCurveTo(-w / 2, -h * 0.62, w / 2, -h * 0.62, w / 2, h * 0.3);
+    ctx.quadraticCurveTo(w / 2, h / 2, w * 0.4, h / 2);
+    ctx.lineTo(-w * 0.4, h / 2);
+    ctx.quadraticCurveTo(-w / 2, h / 2, -w / 2, h * 0.3);
+    ctx.closePath();
+    ctx.fillStyle = col;
+    ctx.fill();
+    // scoring
+    ctx.strokeStyle = scoreCol || "rgba(255,236,205,0.75)";
+    ctx.lineCap = "round";
+    ctx.lineWidth = Math.max(3, w * 0.035);
+    for (var i = -1; i <= 1; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * w * 0.24 - w * 0.08, -h * 0.02);
+      ctx.quadraticCurveTo(i * w * 0.24, -h * 0.22, i * w * 0.24 + w * 0.09, -h * 0.26);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function heart(x, y, s, col) {
+    ctx.beginPath();
+    ctx.moveTo(x, y + s * 0.42);
+    ctx.bezierCurveTo(x - s * 1.1, y - s * 0.3, x - s * 0.5, y - s * 1.05, x, y - s * 0.42);
+    ctx.bezierCurveTo(x + s * 0.5, y - s * 1.05, x + s * 1.1, y - s * 0.3, x, y + s * 0.42);
+    ctx.closePath();
+    ctx.fillStyle = col;
+    ctx.fill();
+  }
+
+  function clockHands(cx, cy, r, aMin, aHour, col, lw) {
+    ctx.strokeStyle = col;
+    ctx.lineCap = "round";
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(aHour) * r * 0.5, cy + Math.sin(aHour) * r * 0.5);
+    ctx.stroke();
+    ctx.lineWidth = lw * 0.75;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(aMin) * r * 0.78, cy + Math.sin(aMin) * r * 0.78);
+    ctx.stroke();
+  }
+
+  // Rising steam wisps (deterministic in t)
+  function steam(x, y, h, t, a, col, spread, lw) {
+    if (a <= 0) return;
+    var base = ctx.globalAlpha;
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.strokeStyle = col;
+    ctx.lineWidth = lw;
+    var N = 22;
+    for (var i = 0; i < 3; i++) {
+      var off = (i - 1) * spread;
+      var hh = h * (i === 1 ? 1 : 0.82);
+      for (var j = 0; j < N; j++) {
+        var f0 = j / N, f1 = (j + 1) / N;
+        var x0 = x + off + Math.sin(f0 * 7 - t * 3.2 + i * 2.1) * 16 * (0.3 + f0);
+        var x1 = x + off + Math.sin(f1 * 7 - t * 3.2 + i * 2.1) * 16 * (0.3 + f1);
+        ctx.globalAlpha = base * a * Math.sin(Math.PI * f0) * 0.75;
+        ctx.beginPath();
+        ctx.moveTo(x0, y - f0 * hh);
+        ctx.lineTo(x1, y - f1 * hh);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  // ---------- Background ----------
+  function background() {
+    ctx.fillStyle = C.cream;
+    ctx.fillRect(0, 0, W, H);
+    var g = ctx.createRadialGradient(960, 320, 40, 960, 320, 1100);
+    g.addColorStop(0, "rgba(255,248,236,1)");
+    g.addColorStop(1, "rgba(255,248,236,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    var v = ctx.createRadialGradient(960, 540, 600, 960, 540, 1250);
+    v.addColorStop(0, "rgba(120,70,30,0)");
+    v.addColorStop(1, "rgba(120,70,30,0.12)");
+    ctx.fillStyle = v;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // ---------- Scene 1: empty shelf (0 – 4s) ----------
+  var SHELF_TOP = 700;
+  var CRUMBS = [
+    [700, 694, 5], [742, 697, 3], [1080, 695, 4], [1110, 698, 3], [1205, 696, 5],
+    [400, 697, 3], [455, 695, 4], [1620, 697, 3], [860, 697, 3], [960, 695, 2.5]
+  ];
+
+  function basket(cx) {
+    var top = SHELF_TOP, h = 96, tw = 340, bw = 290, y0 = top - h;
+    ctx.fillStyle = "rgba(58,36,23,0.16)";
+    ctx.beginPath(); ctx.ellipse(cx, top - 2, 165, 9, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(cx - tw / 2, y0);
+    ctx.lineTo(cx + tw / 2, y0);
+    ctx.lineTo(cx + bw / 2, top - 10);
+    ctx.quadraticCurveTo(cx + bw / 2, top, cx + bw / 2 - 12, top);
+    ctx.lineTo(cx - bw / 2 + 12, top);
+    ctx.quadraticCurveTo(cx - bw / 2, top, cx - bw / 2, top - 10);
+    ctx.closePath();
+    ctx.fillStyle = C.wicker;
+    ctx.fill();
+
+    ctx.save();
+    ctx.clip();
+    ctx.strokeStyle = C.wickerDark;
+    ctx.lineWidth = 3;
+    for (var yy = y0 + 18; yy < top; yy += 20) {
+      ctx.beginPath(); ctx.moveTo(cx - tw / 2, yy); ctx.lineTo(cx + tw / 2, yy); ctx.stroke();
+    }
+    var row = 0;
+    for (var y2 = y0; y2 < top; y2 += 20, row++) {
+      for (var xx = cx - tw / 2 + (row % 2 ? 0 : 20); xx < cx + tw / 2; xx += 40) {
+        ctx.beginPath(); ctx.moveTo(xx, y2 + 2); ctx.lineTo(xx, y2 + 16); ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    rr(cx - tw / 2 - 8, y0 - 10, tw + 16, 20, 10);
+    ctx.fillStyle = "#B07F4C";
+    ctx.fill();
+
+    // cloth liner flaps
+    ctx.fillStyle = "#F4E6D2";
+    ctx.beginPath();
+    ctx.moveTo(cx - tw / 2 + 6, y0 - 8); ctx.lineTo(cx - tw / 2 + 80, y0 - 8); ctx.lineTo(cx - tw / 2 + 26, y0 + 48);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx + tw / 2 - 6, y0 - 8); ctx.lineTo(cx + tw / 2 - 80, y0 - 8); ctx.lineTo(cx + tw / 2 - 26, y0 + 48);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(233,119,46,0.7)";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(cx - tw / 2 + 30, y0 - 8); ctx.lineTo(cx - tw / 2 + 18, y0 + 22); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + tw / 2 - 30, y0 - 8); ctx.lineTo(cx + tw / 2 - 18, y0 + 22); ctx.stroke();
+  }
+
+  function shelf(t) {
+    var top = SHELF_TOP;
+    // brackets
+    ctx.fillStyle = C.woodDark;
+    [430, 1490].forEach(function (bx) {
+      ctx.fillRect(bx - 12, top + 36, 24, 120);
+      ctx.beginPath();
+      ctx.moveTo(bx + 12, top + 36); ctx.lineTo(bx + 90, top + 36); ctx.lineTo(bx + 12, top + 120);
+      ctx.closePath(); ctx.fill();
+    });
+    // plank
+    shadow("rgba(58,36,23,0.25)", 30, 14);
+    rr(240, top + 8, 1440, 32, 6);
+    ctx.fillStyle = C.wood; ctx.fill();
+    noShadow();
+    rr(232, top - 8, 1456, 22, 6);
+    ctx.fillStyle = C.woodTop; ctx.fill();
+    ctx.strokeStyle = "rgba(80,45,20,0.25)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(300, top + 24); ctx.lineTo(900, top + 24); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(1040, top + 28); ctx.lineTo(1600, top + 28); ctx.stroke();
+
+    [560, 960, 1360].forEach(basket);
+
+    ctx.fillStyle = C.crust;
+    CRUMBS.forEach(function (c) {
+      ctx.beginPath(); ctx.ellipse(c[0], c[1], c[2], c[2] * 0.75, 0.4, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // one lonely crumb rolls off a basket rim
+    var kf = p(t, 2.25, 2.7), kb = p(t, 2.7, 3.05);
+    var x = lerp(1512, 1556, kf) + 14 * kb;
+    var y = 598 + (694 - 598) * kf * kf - Math.sin(Math.PI * kb) * 14;
+    ctx.fillStyle = C.crustDark;
+    ctx.beginPath(); ctx.ellipse(x, y, 7, 5.5, kf * 6 + kb * 3, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function scene1(t) {
+    var out = eio(p(t, 3.5, 4.0));
+    ctx.save();
+    ctx.globalAlpha = 1 - out;
+    ctx.translate(0, -90 * out);
+    var z = lerp(1, 1.035, eio(p(t, 0, 4)));
+    ctx.translate(960, 600); ctx.scale(z, z); ctx.translate(-960, -600);
+
+    rise(t, 0, 0.9, 50, function () { shelf(t); });
+    rise(t, 0.35, 0.8, 40, function () {
+      txt("You came for bread.", 960, 290, 104, { fam: SERIF, col: C.ink });
+    });
+    rise(t, 1.3, 0.8, 40, function () {
+      txt("The shelf is empty.", 960, 410, 104, { fam: SERIF, col: C.orange, style: "italic" });
+    });
+    ctx.restore();
+  }
+
+  // ---------- Scene 2: message arrives (3.8 – 7.9s) ----------
+  function appIcon(x, y, s) {
+    rr(x, y, s, s, s * 0.26);
+    ctx.fillStyle = C.orange; ctx.fill();
+    ctx.beginPath(); ctx.arc(x + s / 2, y + s / 2, s * 0.32, 0, Math.PI * 2);
+    ctx.fillStyle = C.paper; ctx.fill();
+    clockHands(x + s / 2, y + s / 2, s * 0.32, -Math.PI / 2, Math.PI * 0.15, C.ink, s * 0.08);
+  }
+
+  function phone(px, py, t) {
+    var x = px - 250, y = py - 450;
+    shadow("rgba(43,26,16,0.35)", 70, 34);
+    rr(x, y, 500, 900, 72);
+    ctx.fillStyle = C.ink; ctx.fill();
+    noShadow();
+
+    // screen
+    ctx.save();
+    rr(x + 18, y + 18, 464, 864, 56);
+    ctx.clip();
+    var glow = eo(p(t, 5.1, 6.0));
+    var g = ctx.createLinearGradient(0, y, 0, y + 900);
+    g.addColorStop(0, "#F6E2C9");
+    g.addColorStop(1, glow > 0 ? "rgb(" + Math.round(lerp(226, 240, glow)) + "," + Math.round(lerp(170, 150, glow)) + "," + Math.round(lerp(120, 90, glow)) + ")" : "rgb(226,170,120)");
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, 500, 900);
+
+    // wallpaper loaf + steam once the bread is out
+    var lg = ctx.createRadialGradient(px, py + 250, 10, px, py + 250, 320);
+    lg.addColorStop(0, "rgba(255,214,150," + (0.6 * glow) + ")");
+    lg.addColorStop(1, "rgba(255,214,150,0)");
+    ctx.fillStyle = lg; ctx.fillRect(x, y, 500, 900);
+    loaf(px, py + 260, 300, 170, C.crust);
+    steam(px, py + 150, 190, t, eo(p(t, 5.4, 6.2)), "rgba(255,255,255,1)", 46, 12);
+
+    // notification
+    var kn = p(t, 5.0, 5.55);
+    if (kn > 0) {
+      var e = eback(kn);
+      var cy = lerp(py - 560, py - 345, e);
+      var cx = px - 226;
+      ctx.save();
+      ctx.globalAlpha *= clamp(kn * 3);
+      shadow("rgba(43,26,16,0.22)", 30, 10);
+      rr(cx, cy, 452, 176, 30);
+      ctx.fillStyle = "rgba(255,250,243,0.98)"; ctx.fill();
+      noShadow();
+      appIcon(cx + 24, cy + 22, 44);
+      txt("CRUMB CLOCK", cx + 82, cy + 45, 22, { align: "left", col: C.soft, w: "700" });
+      txt("now", cx + 428, cy + 45, 22, { align: "right", col: C.soft, w: "600" });
+      txt("Fresh bread is out!", cx + 26, cy + 100, 32, { align: "left", col: C.ink, w: "800" });
+      txt("Just left the oven. Still warm.", cx + 26, cy + 143, 24, { align: "left", col: C.soft, w: "500" });
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // notch
+    rr(px - 62, y + 34, 124, 32, 16);
+    ctx.fillStyle = C.ink; ctx.fill();
+  }
+
+  function scene2(t) {
+    var out = eio(p(t, 7.4, 7.9));
+    ctx.save();
+    ctx.globalAlpha = 1 - out;
+    ctx.translate(-140 * out, 0);
+
+    rise(t, 4.1, 0.8, 40, function () {
+      txt("Then, a buzz.", 170, 430, 128, { fam: SERIF, align: "left", col: C.ink });
+    });
+    rise(t, 5.75, 0.7, 30, function () {
+      txt("The moment loaves leave the oven,", 174, 560, 46, { align: "left", col: C.soft, w: "600" });
+    });
+    rise(t, 5.9, 0.7, 30, function () {
+      txt("your phone knows.", 174, 625, 46, { align: "left", col: C.orange, w: "700" });
+    });
+
+    var kp = eo(p(t, 3.85, 4.85));
+    var buzz = 0;
+    if (t > 5.0 && t < 5.6) buzz = Math.sin((t - 5.0) * 95) * 9 * (1 - p(t, 5.0, 5.6));
+    var px = 1340 + buzz, py = lerp(1420, 560, kp);
+
+    // ripple rings
+    for (var i = 0; i < 3; i++) {
+      var rt = t - 5.0 - i * 0.28;
+      if (rt > 0 && rt < 1.2) {
+        var k = eo(rt / 1.2);
+        ctx.save();
+        ctx.globalAlpha *= (1 - rt / 1.2) * 0.55;
+        ctx.strokeStyle = C.orange;
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(1340, py - 260, 140 + k * 360, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+    }
+    phone(px, py, t);
+    ctx.restore();
+  }
+
+  // ---------- Scene 3: features (7.6 – 11.8s) ----------
+  var FEATURES = [
+    { name: "Oven alerts", sub: "A ping when loaves are out", icon: "bell" },
+    { name: "Save my loaf", sub: "Hold one before it's gone", icon: "loaf" },
+    { name: "Pickup reminder", sub: "A nudge when it's time to go", icon: "clock" }
+  ];
+
+  function wiggle(lt) { return lt > 0 ? 0.38 * Math.sin(lt * 22) * Math.exp(-lt * 3.2) : 0; }
+
+  function featureIcon(type, cx, cy, t, s, pt) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (type === "bell") {
+      var a = wiggle(t - s - 0.45) + wiggle(t - pt);
+      ctx.translate(0, -48); ctx.rotate(a); ctx.translate(0, 48);
+      ctx.fillStyle = C.orange;
+      ctx.beginPath();
+      ctx.moveTo(-42, 26);
+      ctx.quadraticCurveTo(-38, -44, 0, -46);
+      ctx.quadraticCurveTo(38, -44, 42, 26);
+      ctx.lineTo(52, 36); ctx.lineTo(-52, 36);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = C.ink;
+      ctx.beginPath(); ctx.arc(0, 46, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -50, 8, 0, Math.PI * 2); ctx.fill();
+    } else if (type === "loaf") {
+      loaf(0, 12, 140, 86, C.crust);
+      var hk = eback(p(t, s + 0.5, s + 0.95));
+      var bump = Math.sin(Math.PI * p(t, pt, pt + 0.4)) * 0.3;
+      var hs = 30 * (hk + bump);
+      if (hs > 0) {
+        ctx.save();
+        ctx.translate(48, -34);
+        heart(0, 0, hs + 6, C.paper);
+        heart(0, 0, hs, "#D9503A");
+        ctx.restore();
+      }
+    } else {
+      ctx.fillStyle = C.paper;
+      ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 10;
+      ctx.stroke();
+      var spin = eio(p(t, s + 0.3, s + 1.6)) * Math.PI * 4 + eio(p(t, pt, pt + 0.6)) * Math.PI * 2;
+      clockHands(0, 0, 56, -Math.PI / 2 + spin, -Math.PI / 2 + Math.PI * 0.66 + spin / 12, C.orange, 9);
+      ctx.fillStyle = C.ink;
+      ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function scene3(t) {
+    var out = eio(p(t, 11.3, 11.8));
+    ctx.save();
+    ctx.globalAlpha = 1 - out;
+    ctx.translate(960, 540); ctx.scale(1 - 0.04 * out, 1 - 0.04 * out); ctx.translate(-960, -540);
+
+    rise(t, 7.75, 0.8, 40, function () {
+      txt("Never miss the warm ones.", 960, 240, 96, { fam: SERIF, col: C.ink });
+    });
+
+    var xs = [440, 960, 1480], cyBase = 650;
+    FEATURES.forEach(function (f, i) {
+      var s = 8.05 + i * 0.25;
+      var kin = p(t, s, s + 0.75);
+      if (kin <= 0) return;
+      var pt = 9.55 + i * 0.45;
+      var bump = Math.sin(Math.PI * p(t, pt, pt + 0.5));
+      var cx = xs[i], cy = cyBase + (1 - eback(kin)) * 160 - bump * 14;
+
+      ctx.save();
+      ctx.globalAlpha *= clamp(kin * 2.5);
+      ctx.translate(cx, cy);
+      var sc = 1 + bump * 0.035;
+      ctx.scale(sc, sc);
+
+      shadow("rgba(90,50,20," + (0.16 + bump * 0.1) + ")", 50 + bump * 20, 20);
+      rr(-220, -225, 440, 450, 40);
+      ctx.fillStyle = C.paper; ctx.fill();
+      noShadow();
+      if (bump > 0) {
+        ctx.save();
+        ctx.globalAlpha *= bump;
+        rr(-220, -225, 440, 450, 40);
+        ctx.strokeStyle = C.orange; ctx.lineWidth = 5; ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.fillStyle = C.peach;
+      ctx.beginPath(); ctx.arc(0, -78, 92, 0, Math.PI * 2); ctx.fill();
+      featureIcon(f.icon, 0, -78, t, s, pt);
+
+      txt(f.name, 0, 76, 48, { col: C.ink, w: "800" });
+      txt(f.sub, 0, 136, 27, { col: C.soft, w: "500" });
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
+  // ---------- Scene 4: name + line (11.4 – 15s) ----------
+  function logo(t) {
+    // crust ring
+    ctx.fillStyle = C.crust;
+    ctx.beginPath(); ctx.arc(0, 0, 168, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = C.crustDark; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.arc(0, 0, 164, 0, Math.PI * 2); ctx.stroke();
+    // crumb face
+    ctx.fillStyle = "#FBEFDD";
+    ctx.beginPath(); ctx.arc(0, 0, 130, 0, Math.PI * 2); ctx.fill();
+    // ticks
+    ctx.strokeStyle = C.crust; ctx.lineCap = "round";
+    for (var i = 0; i < 12; i++) {
+      var a = i / 12 * Math.PI * 2;
+      var big = i % 3 === 0;
+      ctx.lineWidth = big ? 9 : 5;
+      var r0 = big ? 96 : 106;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+      ctx.lineTo(Math.cos(a) * 118, Math.sin(a) * 118);
+      ctx.stroke();
+    }
+    var k = eo(p(t, 11.9, 13.3));
+    var aMin = -Math.PI / 2 - (1 - k) * Math.PI * 4;
+    var aHour = -Math.PI / 2 + (7 / 12) * Math.PI * 2 - (1 - k) * Math.PI * 0.6;
+    clockHands(0, 0, 130, aMin, aHour, C.ink, 14);
+    ctx.fillStyle = C.orange;
+    ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function scene4(t) {
+    var r = eio(p(t, 11.4, 12.25)) * 1250;
+    if (r <= 0) return;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(960, 540, r, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = C.night;
+    ctx.fillRect(0, 0, W, H);
+
+    var gk = eo(p(t, 11.8, 13.0)) * (0.9 + 0.1 * Math.sin(t * 3));
+    var g = ctx.createRadialGradient(960, 390, 20, 960, 390, 620);
+    g.addColorStop(0, "rgba(233,119,46," + (0.38 * gk) + ")");
+    g.addColorStop(1, "rgba(233,119,46,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    steam(960, 200, 150, t, eo(p(t, 12.6, 13.4)), "rgba(251,239,221,1)", 48, 12);
+
+    var k = eback(p(t, 11.85, 12.6));
+    if (k > 0) {
+      ctx.save();
+      ctx.translate(960, 380);
+      ctx.scale(k, k);
+      ctx.rotate((1 - k) * -0.4);
+      logo(t);
+      ctx.restore();
+    }
+
+    // wordmark, letter by letter
+    var word = "Crumb Clock";
+    ctx.font = font(150, "700", SERIF);
+    var widths = [], total = 0;
+    for (var i = 0; i < word.length; i++) { widths[i] = ctx.measureText(word[i]).width; total += widths[i]; }
+    var x = 960 - total / 2;
+    for (i = 0; i < word.length; i++) {
+      var s = 12.5 + i * 0.045;
+      var kl = eo(p(t, s, s + 0.6));
+      if (kl > 0) {
+        ctx.save();
+        ctx.globalAlpha *= kl;
+        ctx.translate(0, (1 - kl) * 60);
+        txt(word[i], x, 700, 150, { fam: SERIF, align: "left", col: i >= 6 ? "#F2A55F" : "#FBEFDD" });
+        ctx.restore();
+      }
+      x += widths[i];
+    }
+
+    // divider
+    var dk = eio(p(t, 13.2, 13.9));
+    if (dk > 0) {
+      ctx.strokeStyle = "rgba(242,165,95,0.6)"; ctx.lineWidth = 3; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(960 - 170 * dk, 790); ctx.lineTo(960 + 170 * dk, 790); ctx.stroke();
+    }
+
+    rise(t, 13.35, 0.9, 30, function () {
+      txt("Warm when you arrive.", 960, 870, 66, { fam: SERIF, style: "italic", w: "400", col: "#F3D2AE" });
+    });
+    ctx.restore();
+  }
+
+  // ---------- Frame renderer (pure function of time) ----------
+  function render(t) {
+    t = clamp(t, 0, DUR);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    noShadow();
+    background();
+    if (t < 4.05) scene1(t);
+    if (t > 3.8 && t < 7.95) scene2(t);
+    if (t > 7.6 && t < 11.85) scene3(t);
+    if (t > 11.4) scene4(t);
+  }
+
+  // ---------- Playback ----------
+  var raf = 0, startAt = 0;
+
+  function loop(now) {
+    render(((now - startAt) / 1000) % DUR);
+    raf = requestAnimationFrame(loop);
+  }
+
+  window.play = function (fromSeconds) {
+    cancelAnimationFrame(raf);
+    startAt = performance.now() - (fromSeconds || 0) * 1000;
+    raf = requestAnimationFrame(loop);
+  };
+
+  // Draw the exact frame at a time in seconds (0–15). Stops autoplay so the frame stays put.
+  window.seek = function (seconds) {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    render(Number(seconds) || 0);
+  };
+
+  window.duration = DUR;
+
+  function fit() {
+    var s = Math.min(window.innerWidth / W, window.innerHeight / H);
+    cv.style.width = W * s + "px";
+    cv.style.height = H * s + "px";
+  }
+  window.addEventListener("resize", fit);
+  fit();
+
+  render(0);
+  window.play(0);
+})();
+</script>
+</body>
+</html>
