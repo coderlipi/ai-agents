@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>{{name}} - AI resume</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.55 Segoe UI,Arial,sans-serif;color:#1b2540;background:linear-gradient(135deg,#eef3ff,#f7ecff 60%,#fff)}
+.wrap{max-width:1000px;margin:0 auto;padding:48px 22px;display:grid;grid-template-columns:1.2fr 1fr;gap:34px}
+h1{font-size:46px;margin:0}.role{color:#4f46e5;font-weight:600;font-size:20px;margin:6px 0 14px}
+.skills span{display:inline-block;background:#fff;border:1px solid #d9def0;border-radius:20px;padding:3px 12px;margin:0 6px 8px 0;font-size:14px}
+ul{padding-left:20px}.card{background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(60,60,140,.15);display:flex;flex-direction:column;height:520px;overflow:hidden}
+.head{background:#4f46e5;color:#fff;padding:12px 16px;font-weight:600}#log{flex:1;overflow:auto;padding:14px}
+.me,.ai{padding:8px 12px;border-radius:12px;margin:0 0 10px;max-width:88%;font-size:15px}.me{background:#4f46e5;color:#fff;margin-left:auto}.ai{background:#eef0fa}
+form{display:flex;border-top:1px solid #e3e6f3}input{flex:1;border:0;padding:14px;font-size:15px;outline:0}button{border:0;background:#4f46e5;color:#fff;padding:0 20px;font-size:15px;cursor:pointer}
+</style></head><body><div class="wrap">
+<div><h1>{{name}}</h1><div class="role">{{headline}}</div><p>{{summary}}</p>
+<div class="skills">{{skills}}</div><h3>Experience</h3><ul>{{jobs}}</ul></div>
+<div class="card"><div class="head">Ask my AI about {{name}}</div><div id="log"><div class="ai">Hi! Ask me anything about my experience, or ask to book an interview.</div></div>
+<form id="f"><input id="q" placeholder="Type your question..." autocomplete="off"><button>Send</button></form></div></div>
+<script>
+const log=document.getElementById("log"),q=document.getElementById("q");
+function add(cls,t){const d=document.createElement("div");d.className=cls;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+document.getElementById("f").onsubmit=async e=>{e.preventDefault();const t=q.value.trim();if(!t)return;q.value="";add("me",t);const w=add("ai","...");
+const r=await fetch("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:t})});w.textContent=(await r.json()).answer};
+</script></body></html>

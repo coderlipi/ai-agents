@@ -1,8 +1,5 @@
+openai
+pypdf
+python-dotenv
 fastapi
 uvicorn
-python-multipart
-pypdf
-openai>=1.35.0
-jinja2
-python-dotenv
-reportlab

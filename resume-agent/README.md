@@ -1,68 +1,43 @@
-# Resume PDF -> AI Agent + Website (v2) - 100% free
+# Resume AI Agent: build it from an empty folder (free, Groq)
 
-Drop a resume PDF. Get a website with an AI agent that answers recruiter questions as you, books interviews, and scores fit against any job description.
+A tiny AI agent that has read your resume. It answers recruiter questions, says "I do not know" when the resume does not say, books interviews, blocks tricky questions, and runs as a website on your own computer.
 
-## Step 0 - What you need
-- Windows, Mac or Linux with **Python 3.10 or newer** (check: `python --version`)
-- A free **Groq** account (steps below). No credit card.
+Built in 7 small steps, one new file at a time, so a beginner (or a 10-year-old) can follow. Video: **AI Agent Project for Resume: Build It in Python From Scratch (Free)**.
 
-## Step 1 - Get your free Groq API key
-1. Open https://console.groq.com and sign up (Google, GitHub or email).
-2. Open **API Keys** (https://console.groq.com/keys) and click **Create API Key**.
-3. Give it a name like `resume-agent`. Leave **Expiration** on the default (**No expiration**; you may also pick a date, and then create a new key when it ends), then click **Submit**.
-4. **Copy the key now.** It starts with `gsk_` and is shown only once. If you lose it, delete it and make a new one.
-5. Never share it, post it, or commit it to GitHub. Treat it like a password.
-6. Curious about limits? See the limits page in your Groq console. Free limits are plenty for a personal resume site.
+## Before you start
+1. Install Python 3.12 and VS Code.
+2. Get a free Groq key at https://console.groq.com/keys (no credit card). Never share it or upload it.
 
-## Step 2 - Set up the project
+## Set up (see `SETUP.md`)
 ```powershell
-cd app
 py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1          # Mac/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-copy .env.example .env              # Mac/Linux: cp .env.example .env
 ```
-Open `.env` in any editor and paste your key after `OPENAI_API_KEY=` (no quotes, no spaces).
-The other two lines (Groq URL and model) are already correct.
+Create a file called `.env` with one line (use your own key):
+```
+GROQ_API_KEY=paste-your-key-here
+```
+`.env` is in `.gitignore`, so it never gets uploaded.
 
-## Step 3 - Check everything works
+## The steps, in order
+| Step | File | What you see when you run it |
+|---|---|---|
+| 1 | `step1_llm.py` | The AI says hello (the phone line to the AI) |
+| 2 | `step2_read_pdf.py` | The text of `sample_resume.pdf` (a made-up person) |
+| 3 | `step3_profile.py` | The AI fills a form: name, headline, skills |
+| 4 | `step4_chat.py` | Chat in the terminal; answers come only from the resume |
+| 5 | `step5_tools.py` | The AI presses a "book interview" button; a line is saved in `bookings.txt` |
+| 6 | `step6_guard.py` | Tricky questions are refused before they reach the AI |
+| 7 | `step7_server.py` + `site.html` | A website with a chat box |
+
+Run any step with `python stepN_name.py`. Start the website with:
 ```powershell
-python check_setup.py
+uvicorn step7_server:app
 ```
-You want to see `[OK]` on every line and "your key works!". If you see `[FIX]`, it tells you exactly what to do.
+then open http://127.0.0.1:8000
 
-## Step 4 - Run it
-```powershell
-uvicorn main:app --reload
-```
-Open http://127.0.0.1:8000, upload `sample/sample_resume.pdf` (a fake resume) or your own, and click **Open my AI site**.
-
-## Troubleshooting
-| Problem | Fix |
-|---|---|
-| `Activate.ps1 cannot be loaded` (Windows) | Run once: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, then activate again |
-| `python` not found | Reinstall Python from python.org and tick **Add python.exe to PATH** |
-| `[FIX] NotFoundError: Model name wrong` | Providers retire models. `check_setup.py` lists the models your key can use; copy one into `LLM_MODEL` in `.env` |
-| `[FIX] Key rejected` | Make a new key, paste again, no spaces or quotes |
-| `429` / "Too many requests" | Free limit reached. Wait a minute |
-| "Could not read text from this PDF" | Your PDF is a scan. Export a text PDF from Word or Google Docs |
-| Port 8000 busy | `uvicorn main:app --port 8001` |
-
-## Full step-by-step guide
-See [`GUIDE.md`](GUIDE.md) for how every file works, the API, how to customise it and more troubleshooting.
-
-## What is inside
-| File | Job |
-|---|---|
-| `check_setup.py` | Checks Python, packages, `.env` and your key |
-| `resume.py` | PDF -> clean text -> structured JSON profile |
-| `agent.py` | Agent: resume in prompt, tools (`book_interview`, `log_unanswered_question`), guardrails, streaming, job-fit scoring |
-| `sitegen.py` + `templates/site.html.j2` | Profile -> one HTML page with the chat widget and 6 color themes |
-| `main.py` | FastAPI: upload, site, download, chat stream, fit; rate limit and size limits |
-| `test_offline.py` | Tests with a fake LLM (no key needed) |
-
-## Other free or paid models
-Gemini (free) or OpenAI (paid): swap the three lines in `.env` as shown in `.env.example`.
-
-## Safety built in
-Rate limit per IP, 500-char questions, prompt-injection filter, no invented facts, CORS limited, errors never leak keys, `.env` is git-ignored.
+## Notes
+- Each step imports the one before it, so build them in order.
+- Using the free Groq tier has rate limits; if a call fails, wait a minute and try again.
+- Want more? `full-version/` is the bigger app (streaming answers, PDF upload, job-fit score, 6 themes, rate limits, tests). It is harder to read, so start here first.
